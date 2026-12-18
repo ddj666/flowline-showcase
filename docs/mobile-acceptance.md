@@ -151,3 +151,11 @@ Web 交互受影响时，构建后从 `frontend/` 执行 `pwsh -NoProfile -File 
 ### 2026-12-18 展示材料核对
 
 F13 的[项目入口](../README.md)包含六类 Web 实际页面、恢复时序、三端源码、自动化与性能记录。F14 使用 [CG-20261218-000049 的连续实录](showcase/live.mp4)。第 60.10 秒代理丢弃成功响应，第 74 秒强停，第 76.68 秒读取原回执，第 93 秒 Web 重新读取。已比对原任务，一次审批请求和一条有效签批。成片 120 秒，1920 × 1080，H.264，无音轨。录制未使用真机。
+
+### 2026-12-18 消息、审批恢复与展示回归
+
+[组件测试](../mobile/tests/components.test.jsx)覆盖消息已读响应丢失、重试提示与筛选切换，以及核对结果移出最近三条后详情仍保持已确认。Android API 36 x86_64 模拟器回归中，四笔审批各有一次决策请求、一条有效签批。
+
+[恢复集成测试](../mobile/tests/approvalRecovery.test.jsx)新增 14 项，保留真实的日志 SQL 和回执解析。内存 SQLite 模拟持久层，未验证设备密钥或磁盘加密。保存失败不签批，清理失败只补查和清理。账号切换和退后台后，过期响应不能误删记录。
+
+本地复验通过 Web 106 项、移动业务 39 项、组件 23 项、Android 导出。隔离 Playwright 的通过、驳回和丢包恢复各签批一次。见[采购与审批源码导览](showcase/web-procurement.md)及[桌面与窄屏原图](showcase/README.md#六页对照)。[公开 CI](https://github.com/ddj666/flowline-showcase/actions/workflows/ci.yml)可按提交查看构建与集成结果。

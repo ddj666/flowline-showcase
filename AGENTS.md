@@ -56,3 +56,5 @@ API 与通知进程分别运行。通知异常时分别确认业务写入结果�
 行为或命令变化时同步对应说明。增删移动源码时同步逐文件职责。验收结果按场景记录，复验通过的问题转入本机 `docs/local/resolved-issues.md`。
 
 2026-12-18 更新[前端验收记录](docs/mobile-acceptance.md#前端求职专项)、[Web 性能报告](docs/web-performance.md)与[跨端演示](docs/showcase/README.md)。
+
+2026-12-18 补充[审批恢复集成测试](mobile/tests/approvalRecovery.test.jsx)、[Web 采购实现](docs/showcase/web-procurement.md)和[六页对照](docs/showcase/README.md#六页对照)。

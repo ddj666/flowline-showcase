@@ -1,6 +1,6 @@
 # Flowline 跨端演示
 
-2026-12-18 更新。申请人使用 Web，主管使用 Android API 36 x86_64 模拟器。演示数据来自隔离环境。
+2026-12-18 更新[六页对照](#六页对照)，增加[单笔采购的 Web 实现与测试](web-procurement.md)。申请人使用 Web，主管使用 Android API 36 x86_64 模拟器。演示数据来自隔离环境。
 
 [两分钟连续实录 MP4](live.mp4) · [一页项目介绍](flowline.pdf) · [恢复时序图](../../README.md#审批恢复时序) · [运行架构](../architecture.md) · [Web 性能实测](../web-performance.md)
 
@@ -24,6 +24,21 @@
 | 1 | 1 | 1 | 1 |
 
 [审批页面](../../mobile/src/components/ApprovalDetail.tsx) · [加密日志](../../mobile/src/platform/approvalJournal.ts) · [恢复调度](../../mobile/src/features/useRecovery.ts) · [服务端决定](../../backend/internal/procurement/approval/decision.go)
+
+## 六页对照
+
+2026-12-18 采集。点击桌面或窄屏链接可查看完整 Web 页面。两组图片来自同一隔离环境，窄屏宽 390 像素。采购表单记录提交前的输入，其余页面展示提交后的处理进度、流程配置和统计。
+
+| 页面 | 桌面 1440 | 窄屏 390 | 核对重点 |
+| --- | --- | --- | --- |
+| 申请人工作台 | [桌面](web/dashboard.png) | [窄屏](web/dashboard-narrow.png) | 最近五笔中，投影设备审批中，白板为草稿，显示器已驳回，打印纸已通过 |
+| 采购表单 | [桌面](web/form.png) | [窄屏](web/form-narrow.png) | 2 台投影仪，每台 1,280.50 元。明细和摘要均为 2,561.00 元 |
+| 主管审批中心 | [桌面](web/approvals.png) | [窄屏](web/approvals-narrow.png) | 3 项待办按创建时间升序排列，投影设备排第三，窄屏使用卡片 |
+| 流程设计器 | [桌面](web/designer.png) | [窄屏](web/designer-narrow.png) | 直属主管确认需求，再由流程管理员复核预算。窄屏在步骤下方配置 |
+| 组织统计 | [桌面](web/statistics.png) | [窄屏](web/statistics-narrow.png) | 近 7 天提交 7 笔，审批中 3、已通过 2、已驳回 2。窄屏展开耗时明细，可查看完整流程名 |
+| 申请详情 | [桌面](web/detail.png) | [窄屏](web/detail-narrow.png) | 设备采购审批 v1。主管处理中，预算复核待执行，尚未产生最终签批 |
+
+截图中的 **CG-20261218-000010** 与连续实录中的 **CG-20261218-000049** 金额相同，来自不同环境。前者演示两级审批，后者演示响应丢失后的结果恢复。统计按组织汇总，本组样例只有一位申请人，10 笔申请中另有 3 笔草稿。
 
 ## 早期截图版
 

@@ -89,6 +89,9 @@ export default function MessageCenter({
   const countError = open ? list.isError : count.isError
   useEffect(() => onCountError(countError), [countError, onCountError])
   const data = list.data
+  // 只有同一条消息的已读时间能确认写入。分页、筛选和角标变化都不能证明已读。
+  const retryable = failed.filter((item) => !data?.items.some((row) => row.id === item.id && row.readAt))
+  if (retryable.length !== failed.length) setFailed(retryable)
   // 切回首页时等待新的计数，避免用消息页打开前的缓存覆盖已读结果。
   const unreadTotal = open ? data?.unreadCount : count.isFetching || count.isError ? undefined : count.data
   const lastTotal = useRef<number | undefined>(undefined)
@@ -169,7 +172,7 @@ export default function MessageCenter({
             </Pressable>
           ))}
         </View>
-        {failed.map((item) => (
+        {retryable.map((item) => (
           <Pressable
             key={item.id}
             disabled={marking.includes(item.id)}

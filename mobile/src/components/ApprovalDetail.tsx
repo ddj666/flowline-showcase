@@ -65,7 +65,7 @@ export default function ApprovalDetail({
   const [busy, setBusy] = useState(false)
   const [choice, choose] = useState<{ decision: TaskDecision; revision: number }>()
   const [opinion, setOpinion] = useState('')
-  const [message, report] = useState('')
+  const [message, report] = useState<string | { operationId: string; text: string }>('')
   const [blocked, block] = useState(false)
   const [confirmId, confirm] = useState<string>()
   const recovered = recovery.results.find((item) => item.taskId === target.taskId)?.text
@@ -76,6 +76,10 @@ export default function ApprovalDetail({
     queryFn: () => listPending(owner),
   })
   const pending = journal.data?.find((p) => p.taskId === target.taskId)
+  // 待确认文案仅属于原操作，最近核对列表的清除或淘汰不能让它重新出现。
+  const feedback =
+    typeof message === 'string' ? message : pending?.operationId === message.operationId ? message.text : ''
+  const notice = recovered && !pending ? '已核对 · ' + recovered : feedback
   const canFinalize = pending && recovery.eligible[pending.operationId]
   const confirming = canFinalize && confirmId === pending?.operationId
   const path = '/applications/' + encodeURIComponent(target.applicationId)
@@ -117,7 +121,7 @@ export default function ApprovalDetail({
     confirm(undefined)
     try {
       if (!(await recovery.finalize(pending))) {
-        report('尚未确认终结结果，请继续查询原操作。')
+        report({ operationId: pending.operationId, text: '尚未确认终结结果，请继续查询原操作。' })
       }
     } finally {
       setBusy(false)
@@ -134,7 +138,7 @@ export default function ApprovalDetail({
     try {
       if (pending) {
         await recovery.check(pending.operationId)
-        report('已请求核对，结果未确认前请勿重复提交。')
+        report({ operationId: pending.operationId, text: '已请求核对，结果未确认前请勿重复提交。' })
         return
       }
       if (!choice) return
@@ -175,7 +179,7 @@ export default function ApprovalDetail({
           }),
       )
       if (!result) {
-        report('结果待确认，将自动核对，请勿重复提交。')
+        report({ operationId: operation.operationId, text: '结果待确认，将自动核对，请勿重复提交。' })
         return
       }
       block(true)
@@ -183,7 +187,7 @@ export default function ApprovalDetail({
       try {
         await removePending(owner, operation)
       } catch {
-        report(result + '。清理未完成，请再次查询。')
+        report({ operationId: operation.operationId, text: result + '。清理未完成，请再次查询。' })
       }
       await Promise.all([
         queries.invalidateQueries({ queryKey: key }),
@@ -219,9 +223,9 @@ export default function ApprovalDetail({
             {query.data?.number ?? target.number ?? '采购申请'}
           </Text>
           <SessionCooldown />
-          {!!(recovered || message) && (
+          {!!notice && (
             <Text accessibilityLiveRegion="polite" style={s.notice}>
-              {recovered && !pending ? '已核对 · ' + recovered : message}
+              {notice}
             </Text>
           )}
           {pending && supportsDecision(pending) && (

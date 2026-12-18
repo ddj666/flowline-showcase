@@ -1,7 +1,10 @@
+import './nativeMocks'
 import React from 'react'
 import { AppState } from 'react-native'
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react-native'
 import { QueryClientProvider } from '@tanstack/react-query'
+import { notices } from '../src/features/workspaceState'
+import { NOTIFICATION_PAGE_SIZE } from '@flowline/core/notifications'
 import { prepare } from '@flowline/core/decision'
 import { queries, readBusiness } from '../src/features/session'
 import { listPending, savePending, removePending } from '../src/platform/approvalJournal'
@@ -25,39 +28,12 @@ jest.mock('../src/platform/approvalJournal', () => ({
   savePending: jest.fn(),
   removePending: jest.fn(),
 }))
-jest.mock('../src/platform/runtime', () => ({
-  origin: 'https://test.invalid',
-}))
-jest.mock('expo-crypto', () => ({ randomUUID: () => 'operation' }))
-jest.mock('expo-network', () => ({
-  addNetworkStateListener: () => ({ remove() {} }),
-}))
-jest.mock('expo-router', () => ({
-  useFocusEffect: require('react').useEffect,
-}))
-jest.mock('react-native-svg', () => ({
-  __esModule: true,
-  default: 'Svg',
-  Circle: 'Circle',
-  Path: 'Path',
-  Rect: 'Rect',
-}))
-jest.mock('react-native-safe-area-context', () => ({
-  SafeAreaView: require('react-native').View,
-}))
-jest.mock('../src/components/AccountPanel', () => ({
-  SessionCooldown: () => null,
-}))
 
 // Use parsed API fixtures. Keep the real decision command, send lock, query cache and recovery workers.
 jest.mock('@flowline/core/tasks', () => ({
   ...jest.requireActual('@flowline/core/tasks'),
   parseTodoPage: (x) => x,
   parseDashboard: (x) => x,
-}))
-jest.mock('@flowline/core/notifications', () => ({
-  NOTIFICATION_PAGE_SIZE: 10,
-  parseNotificationPage: (x) => x,
 }))
 jest.mock('@flowline/core/decision', () => ({
   ...jest.requireActual('@flowline/core/decision'),
@@ -89,7 +65,7 @@ afterEach(() => {
   AppState.currentState = originalState
 })
 
-test('连续确认只签批一次，响应丢失后只能查询原操作', async () => {
+async function loseDecisionResponse() {
   const recovery = {
     results: [],
     eligible: {},
@@ -113,7 +89,10 @@ test('连续确认只签批一次，响应丢失后只能查询原操作', async
           steps: [],
         },
   )
-  render(<ApprovalDetail profile={profile} owner="owner" target={target} recovery={recovery} />, { wrapper })
+  const view = render(
+    <ApprovalDetail profile={profile} owner="owner" target={target} recovery={recovery} />,
+    { wrapper },
+  )
   fireEvent.press(await screen.findByText('通过'))
   const confirm = screen.getAllByText('确认通过').at(-1)
   act(() => {
@@ -124,38 +103,97 @@ test('连续确认只签批一次，响应丢失后只能查询原操作', async
   expect(savePending).toHaveBeenCalledTimes(1)
   expect(screen.queryByText('通过')).toBeNull()
   expect(screen.queryByText('驳回')).toBeNull()
+  return { view, recovery, post }
+}
+
+test('连续确认只签批一次，响应丢失后只能查询原操作', async () => {
+  const { recovery, post } = await loseDecisionResponse()
   fireEvent.press(screen.getByText('查询原操作'))
   await waitFor(() => expect(recovery.check).toHaveBeenCalledWith('operation'))
   expect(post).toHaveBeenCalledTimes(1)
   expect(post).toHaveBeenCalledWith(expect.objectContaining({ operationId: 'operation' }))
 })
 
-test('标为已读失败保留未读数，点击重试后同步列表和角标', async () => {
+test.each(['挤出', '清空'])('详情核对完成后，%s最近提示不会恢复旧警告', async (mode) => {
+  const { view, recovery, post } = await loseDecisionResponse()
+  if (mode === '清空') {
+    fireEvent.press(screen.getByText('查询原操作'))
+    await screen.findByText(/已请求核对/)
+  }
+  function update(action) {
+    recovery.results = notices(recovery.results, action)
+    view.rerender(
+      <ApprovalDetail profile={profile} owner="owner" target={target} recovery={{ ...recovery }} />,
+    )
+  }
+  const receive = (taskId) => update({ type: 'show', notice: { taskId, text: taskId + ' 已通过' } })
+  listPending.mockResolvedValue([])
+  readBusiness.mockResolvedValue({
+    title: '采购',
+    number: 'P1',
+    revision: 2,
+    canDecide: false,
+    cents: 100,
+    status: 'approved',
+    lines: [],
+    steps: [],
+  })
+  receive(target.taskId)
+  await act(async () => {
+    await Promise.all([
+      queries.invalidateQueries({ queryKey: ['journal'] }),
+      queries.invalidateQueries({ queryKey: ['ctx'] }),
+    ])
+  })
+  await screen.findByText(/已核对/)
+  await screen.findByText('已通过')
+  if (mode === '清空') update({ type: 'clear' })
+  else for (const other of ['b', 'c', 'd']) receive(other)
+  expect(screen.queryByText(/已核对/)).toBeNull()
+  expect(screen.getByText('已通过')).toBeTruthy()
+  expect(screen.queryByText(/待确认|已请求核对|查询原操作/)).toBeNull()
+  expect(screen.queryByText('通过')).toBeNull()
+  expect(post).toHaveBeenCalledTimes(1)
+})
+
+const notification = {
+  id: '00000000-0000-4000-8000-000000000001',
+  applicationId: '00000000-0000-4000-8000-000000000002',
+  taskId: '00000000-0000-4000-8000-000000000003',
+  occurredAt: '2026-12-01T00:00:00Z',
+  eventType: 'task.activated',
+  readAt: null,
+}
+const readAt = '2026-12-02T00:00:00Z'
+function openMessages(items, mark) {
   const count = jest.fn()
-  let attempts = 0
   readBusiness.mockImplementation(async (_, path) => {
-    if (path === '/notifications/n/read') {
-      if (++attempts === 1) throw new Error('offline')
-      return
-    }
+    if (path.endsWith('/read')) return mark(path)
+    const all = items()
+    const unread = all.filter((item) => !item.readAt)
+    const page = path.includes('unread=true') ? unread : all
     return {
       page: 1,
-      total: 1,
-      unreadCount: attempts < 2 ? 1 : 0,
-      items: [
-        {
-          id: 'n',
-          applicationId: 'a',
-          occurredAt: '2026-12-01T00:00:00Z',
-          eventType: 'task.activated',
-          readAt: attempts < 2 ? null : '2026-12-02T00:00:00Z',
-        },
-      ],
+      pageSize: NOTIFICATION_PAGE_SIZE,
+      total: page.length,
+      unreadCount: unread.length,
+      items: page,
     }
   })
   render(<MessageCenter profile={profile} open focused onCount={count} onCountError={jest.fn()} />, {
     wrapper,
   })
+  return count
+}
+
+test('标为已读失败保留未读数，点击重试后同步列表和角标', async () => {
+  let attempts = 0
+  const count = openMessages(
+    () => [{ ...notification, readAt: attempts < 2 ? null : readAt }],
+    () => {
+      if (++attempts === 1) throw new Error('offline')
+    },
+  )
   fireEvent.press(await screen.findByText('标为已读'))
   const retry = await screen.findByText(/已读同步失败/)
   expect(count).toHaveBeenLastCalledWith(1)
@@ -165,6 +203,46 @@ test('标为已读失败保留未读数，点击重试后同步列表和角标',
   expect(count).toHaveBeenLastCalledWith(0)
   expect(screen.queryByText(/已读同步失败/)).toBeNull()
   expect(attempts).toBe(2)
+})
+
+test('已读响应丢失，同一消息刷新为已读后自动撤下重试入口', async () => {
+  let saved = false
+  const mark = jest.fn(() => {
+    saved = true
+    throw new Error('response lost')
+  })
+  const count = openMessages(() => [{ ...notification, readAt: saved ? readAt : null }], mark)
+  fireEvent.press(await screen.findByText('标为已读'))
+  await screen.findByText('已读')
+  await waitFor(() => expect(count).toHaveBeenLastCalledWith(0))
+  expect(screen.queryByText(/已读同步失败/)).toBeNull()
+  expect(mark).toHaveBeenCalledTimes(1)
+})
+
+test('筛选后缺失的消息保留重试，其他端已读后按 ID 清理对应提示', async () => {
+  const other = {
+    ...notification,
+    id: '00000000-0000-4000-8000-000000000004',
+    eventType: 'application.submitted',
+  }
+  let saved = false
+  const mark = jest.fn().mockRejectedValue(new Error('offline'))
+  openMessages(() => [{ ...notification, readAt: saved ? readAt : null }, other], mark)
+  await screen.findAllByText('标为已读')
+  for (const index of [0, 1]) {
+    fireEvent.press(screen.getAllByText('标为已读')[index])
+    await waitFor(() => expect(screen.getAllByText(/已读同步失败/)).toHaveLength(index + 1))
+    await waitFor(() => expect(screen.getAllByText('标为已读')).toHaveLength(2))
+  }
+  saved = true
+  fireEvent.press(screen.getByRole('tab', { name: /未读/ }))
+  await waitFor(() => expect(screen.getAllByText('标为已读')).toHaveLength(1))
+  expect(screen.getAllByText(/已读同步失败/)).toHaveLength(2)
+  fireEvent.press(screen.getByText('全部消息'))
+  await screen.findByText('已读')
+  expect(screen.queryByText(/已轮到你审批 · 已读同步失败/)).toBeNull()
+  expect(screen.getByText(/采购申请待审批 · 已读同步失败/)).toBeTruthy()
+  expect(mark).toHaveBeenCalledTimes(2)
 })
 
 test('服务端回退到第一页后数据再增长，刷新仍请求第一页', async () => {
@@ -198,12 +276,14 @@ test('服务端回退到第一页后数据再增长，刷新仍请求第一页',
 })
 
 test('审批资格撤回后新会话不再显示审批入口或读取审批记录', async () => {
-  readBusiness.mockImplementation(async (_, path) =>
-    path === '/dashboard' ? { todo: 0, done: 0, recent: [] } : { unreadCount: 0 },
-  )
+  readBusiness.mockImplementation(async (_, path) => {
+    if (path.startsWith('/tasks?')) return { page: 1, total: 0, items: [] }
+    if (path === '/dashboard') return { todo: 0, done: 0, recent: [] }
+    return { unreadCount: 0 }
+  })
   const view = render(<Workspace key="ctx" profile={profile} />, { wrapper })
   fireEvent.press(screen.getByRole('tab', { name: '审批' }))
-  await screen.findByText(/我的待办/)
+  await screen.findByText('暂无待审批申请')
   expect(listPending).toHaveBeenCalled()
   listPending.mockClear()
   readBusiness.mockClear()
