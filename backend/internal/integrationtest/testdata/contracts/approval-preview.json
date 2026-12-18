@@ -1,0 +1,67 @@
+{
+  "name": "approval-preview",
+  "steps": [
+    {
+      "request": {
+        "headers": {},
+        "method": "GET",
+        "path": "/api/applications/{applicationId}/approval-preview",
+        "role": "applicant"
+      },
+      "response": {
+        "body": {
+          "applicationId": "00000000-0000-4000-8000-000000000001",
+          "applicationRevision": 0,
+          "approvalBasis": "v3.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "approvalBasisVersion": "v3",
+          "canSubmit": true,
+          "reasons": [],
+          "selectedFlow": {
+            "availability": "available",
+            "description": "",
+            "id": "00000000-0000-4000-8000-000000000002",
+            "name": "契约验收流程",
+            "version": {
+              "id": "00000000-0000-4000-8000-000000000003",
+              "publishedAt": "2026-01-01T00:00:00Z",
+              "versionNo": 1
+            }
+          },
+          "selectedFlowId": "00000000-0000-4000-8000-000000000002",
+          "steps": [
+            {
+              "approver": {
+                "department": "采购部",
+                "id": "user-manager",
+                "name": "演示直属主管"
+              },
+              "assigneeRule": "applicantDirectManager",
+              "configuredUserId": null,
+              "description": "",
+              "name": "主管审批",
+              "order": 1,
+              "stepId": "00000000-0000-4000-8000-000000000004"
+            },
+            {
+              "approver": {
+                "department": "采购部",
+                "id": "user-flow-admin",
+                "name": "演示流程管理员"
+              },
+              "assigneeRule": "specifiedUser",
+              "configuredUserId": "user-flow-admin",
+              "description": "",
+              "name": "复核",
+              "order": 2,
+              "stepId": "00000000-0000-4000-8000-000000000005"
+            }
+          ]
+        },
+        "headers": {
+          "X-Flowline-Read-Revision": "2"
+        },
+        "status": 200
+      }
+    }
+  ]
+}

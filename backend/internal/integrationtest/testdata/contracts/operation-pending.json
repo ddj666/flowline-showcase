@@ -1,0 +1,24 @@
+{
+  "name": "operation-pending",
+  "steps": [
+    {
+      "request": {
+        "headers": {},
+        "method": "GET",
+        "path": "/api/operations/{operationId}",
+        "role": "applicant"
+      },
+      "response": {
+        "body": {
+          "contractVersion": "go-api-multiflow-v1",
+          "operationId": "00000000-0000-4000-8000-000000000001",
+          "status": "pending"
+        },
+        "headers": {
+          "X-Flowline-Read-Revision": "2"
+        },
+        "status": 200
+      }
+    }
+  ]
+}

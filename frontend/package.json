@@ -1,0 +1,48 @@
+{
+  "name": "flow-approval-web",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "build:checked": "tsc -b && node build-checked.mjs",
+    "preview": "vite preview",
+    "lint": "eslint \"src/**/*.{ts,tsx}\" \"*.config.{mjs,ts}\" build-checked.mjs scripts/sync-contract.mjs e2e/browser.mjs",
+    "format": "prettier --write \"src/**/*.{ts,tsx,css}\" \"*.{json,mjs,ts}\" \".prettierrc.json\" e2e/browser.mjs",
+    "format:check": "prettier --check --config .prettierrc.json \"src/**/*.{ts,tsx,css}\" \"*.{json,mjs,ts}\" \".prettierrc.json\" scripts/sync-contract.mjs \"../packages/flowline-core/src/generated/**/*.{ts,json}\" e2e/browser.mjs",
+    "test:run": "vitest run",
+    "test:typecheck": "tsc -p tsconfig.test.json"
+  },
+  "dependencies": {
+    "@flowline/core": "workspace:*",
+    "@tanstack/react-query": "^5.104.2",
+    "antd": "^6.6.6",
+    "axios": "^1.20.0",
+    "dayjs": "1.11.23",
+    "echarts": "^6.1.0",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8",
+    "react-router": "^8.4.0",
+    "zustand": "^5.0.15"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "^24.13.3",
+    "@types/react": "^19.2.18",
+    "@types/react-dom": "^19.2.7",
+    "@vitejs/plugin-react": "^6.1.1",
+    "eslint": "10.15.0",
+    "eslint-config-prettier": "10.1.8",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "eslint-plugin-react-refresh": "0.5.8",
+    "globals": "17.14.0",
+    "jsdom": "24.1.3",
+    "playwright-core": "1.65.1",
+    "prettier": "3.10.1",
+    "typescript": "~6.0.2",
+    "typescript-eslint": "8.74.0",
+    "vite": "^8.3.0",
+    "vitest": "5.1.1"
+  }
+}

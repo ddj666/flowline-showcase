@@ -1,0 +1,32 @@
+.panel {
+  margin-bottom: 24px;
+}
+.panel :global(.ant-alert) {
+  border-radius: var(--radius-card);
+}
+.panel p {
+  margin: 8px 0 16px;
+}
+.panel :global(.pending-operation-row) {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 16px 0;
+  border-top: 1px solid var(--control-border);
+}
+.panel :global(.pending-operation-row) > span:first-child {
+  flex: 1;
+  min-width: 240px;
+  overflow-wrap: anywhere;
+}
+.panel :global(.pending-operation-row) > span:last-child {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.panel :global(.ant-btn) {
+  font-size: var(--font-size-small);
+  min-height: 32px;
+}

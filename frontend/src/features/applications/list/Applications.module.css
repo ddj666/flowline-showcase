@@ -1,0 +1,145 @@
+.applicant-cell,
+.app-state-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.applications-page .unbound-version {
+  color: var(--muted);
+  font-size: var(--font-size-small);
+}
+.applications-page .application-date-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 5px;
+  color: var(--ink-soft);
+  font-size: var(--font-size-small);
+  line-height: 1.35;
+  white-space: nowrap;
+}
+.applications-page {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  flex-direction: column;
+  margin: 0;
+}
+.applications-heading :global(.ant-btn) {
+  height: 36px;
+  font-size: 0.875rem;
+}
+.application-scope-tabs {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  border-bottom: 1px solid var(--line-soft);
+  flex-wrap: wrap;
+}
+.scope-tabs {
+  display: flex;
+  gap: 20px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 100%;
+}
+.scope-tabs .selected {
+  position: relative;
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  padding: 0 4px;
+  color: var(--blue);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.scope-tabs .selected::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  background: var(--blue);
+  content: '';
+}
+.application-scope-tabs > span {
+  color: var(--muted);
+  font-size: var(--font-size-small);
+}
+.draft-date-note {
+  margin: 0 18px 12px;
+}
+.applications-page :global(.application-title-cell) strong {
+  font-size: 0.875rem;
+  color: var(--ink);
+}
+.applications-page :global(.application-title-cell) span,
+.applications-page .applicant-cell small,
+.applications-page .app-state-cell small,
+.applications-page .application-date-line small {
+  font-size: var(--font-size-small);
+  color: var(--muted);
+}
+.applications-page .applicant-cell span,
+.applications-page :global(.application-money) {
+  font-size: 0.875rem;
+  color: var(--ink);
+}
+.applications-page :global(.application-money) {
+  font-variant-numeric: tabular-nums;
+}
+.list-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.scope-tabs button {
+  border: 0;
+  white-space: nowrap;
+  background: none;
+  cursor: pointer;
+  min-height: 48px;
+}
+@media (max-width: 767px) {
+  .application-scope-tabs {
+    padding: 8px 12px;
+  }
+  .scope-tabs {
+    width: 100%;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .scope-tabs button,
+  .scope-tabs .selected {
+    padding-inline: 1px;
+    font-size: 0.875rem;
+  }
+  .list-actions {
+    flex-wrap: wrap;
+  }
+}
+
+.applications-page :global(.application-title-cell) > :not(strong),
+.applicant-cell span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.app-state-cell > small {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.app-state-cell :global(.app-status-tag) {
+  white-space: nowrap;
+}
+
+.applications-list-card :global(.ant-table-cell) > span > span,
+.applications-list-card :global(.application-title-cell) > span > span {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

@@ -1,0 +1,49 @@
+.step,
+.hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.step {
+  color: var(--muted);
+}
+.step.active {
+  color: var(--request-progress);
+}
+.step.approved {
+  color: var(--request-approved);
+}
+.step.rejected {
+  color: var(--request-rejected);
+}
+.marker,
+.sign {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  width: 15px;
+  height: 15px;
+  place-items: center;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+}
+.waiting .marker {
+  border-style: dashed;
+}
+.active .marker {
+  background: linear-gradient(90deg, currentColor 50%, transparent 50%);
+}
+.notExecuted .marker::after {
+  width: 7px;
+  height: 1px;
+  background: currentColor;
+  content: '';
+}
+.hint {
+  color: var(--approval-hint);
+}
+.sign {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1;
+}

@@ -1,0 +1,93 @@
+{
+  "name": "submit-conflict",
+  "steps": [
+    {
+      "request": {
+        "body": {
+          "approvalBasis": "v3.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "expectedRevision": 0,
+          "operationId": "00000000-0000-4000-8000-000000000001"
+        },
+        "headers": {
+          "X-Flowline-Write-Contract": "go-api-multiflow-v1"
+        },
+        "method": "POST",
+        "path": "/api/applications/{applicationId}/submit",
+        "role": "applicant"
+      },
+      "response": {
+        "body": {
+          "applicationId": "00000000-0000-4000-8000-000000000002",
+          "applicationNo": "CG-20260101-000001",
+          "operationStatus": "succeeded",
+          "revision": 1,
+          "status": "pending",
+          "submittedAt": "2026-01-01T00:00:00Z",
+          "taskId": "00000000-0000-4000-8000-000000000003"
+        },
+        "headers": {
+          "X-Flowline-Read-Revision": "2"
+        },
+        "status": 200
+      }
+    },
+    {
+      "request": {
+        "body": {
+          "approvalBasis": "v3.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "expectedRevision": 1,
+          "operationId": "00000000-0000-4000-8000-000000000001"
+        },
+        "headers": {
+          "X-Flowline-Write-Contract": "go-api-multiflow-v1"
+        },
+        "method": "POST",
+        "path": "/api/applications/{applicationId}/submit",
+        "role": "applicant"
+      },
+      "response": {
+        "body": {
+          "code": "OPERATION_CONFLICT",
+          "message": "Operation ID was already used with a different command",
+          "operationId": "00000000-0000-4000-8000-000000000001",
+          "operationStatus": "succeeded",
+          "requestId": "00000000000000000000000000000001",
+          "retryable": false
+        },
+        "headers": {
+          "X-Flowline-Read-Revision": "2"
+        },
+        "status": 409
+      }
+    },
+    {
+      "request": {
+        "headers": {},
+        "method": "GET",
+        "path": "/api/operations/{operationId}",
+        "role": "applicant"
+      },
+      "response": {
+        "body": {
+          "action": "submitApplication",
+          "contractVersion": "go-api-multiflow-v1",
+          "operationId": "00000000-0000-4000-8000-000000000001",
+          "result": {
+            "applicationId": "00000000-0000-4000-8000-000000000002",
+            "applicationNo": "CG-20260101-000001",
+            "operationStatus": "succeeded",
+            "revision": 1,
+            "status": "pending",
+            "submittedAt": "2026-01-01T00:00:00Z",
+            "taskId": "00000000-0000-4000-8000-000000000003"
+          },
+          "status": "succeeded"
+        },
+        "headers": {
+          "X-Flowline-Read-Revision": "2"
+        },
+        "status": 200
+      }
+    }
+  ]
+}

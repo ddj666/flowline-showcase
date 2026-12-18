@@ -1,0 +1,30 @@
+android {
+    if (project.hasProperty("flowlineDev")) {
+        buildTypes.debug.applicationIdSuffix = ".dev"
+        sourceSets.debug.manifest.srcFile "src/flowlineDev/AndroidManifest.xml"
+        sourceSets.debug.res.srcDir "src/flowlineDev/res"
+    }
+    buildTypes {
+        demoRelease {
+            initWith release
+            applicationIdSuffix ".demo"
+            matchingFallbacks = ["release"]
+            // Sign outside Gradle so bundling never inherits the signing password.
+            signingConfig = null
+            debuggable false
+        }
+    }
+    if (project.hasProperty("flowlineCiRes")) {
+        sourceSets.demoRelease.res.setSrcDirs([project.property("flowlineCiRes")])
+    }
+}
+
+// Metro also imports workspace sources outside the React Native project root.
+def sharedCore = rootProject.file("../../packages/flowline-core")
+tasks.configureEach { task ->
+    if (task.name.startsWith("createBundle") && task.name.endsWith("JsAndAssets")) {
+        task.inputs.file(rootProject.file("../runtime.json"))
+        task.inputs.dir(new File(sharedCore, "src")).withPathSensitivity(PathSensitivity.RELATIVE)
+        task.inputs.file(new File(sharedCore, "package.json")).withPathSensitivity(PathSensitivity.RELATIVE)
+    }
+}

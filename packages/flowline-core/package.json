@@ -1,0 +1,16 @@
+{
+  "name": "@flowline/core",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "exports": {
+    ".": "./src/session.ts",
+    "./tasks": "./src/tasks.ts",
+    "./notifications": "./src/notifications.ts",
+    "./decision": "./src/decision.ts",
+    "./contract": "./src/generated/contract.generated.ts",
+    "./fixtures/*": "./src/generated/fixtures/*",
+    "./money": "./src/money.ts"
+  },
+  "main": "./src/session.ts"
+}

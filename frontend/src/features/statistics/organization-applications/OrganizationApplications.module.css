@@ -1,0 +1,96 @@
+.organization-applications-page {
+  display: grid;
+  gap: 24px;
+  min-width: 0;
+}
+.organization-applications-page > :global(.page-heading) {
+  align-items: flex-end;
+}
+.organization-applications-page :global(.page-heading) > div:first-child {
+  display: grid;
+  justify-items: start;
+}
+.organization-applications-page :global(.back-link) {
+  margin-bottom: 14px;
+  font-size: var(--font-size-small);
+  color: var(--muted);
+}
+.organization-list-card {
+  overflow: hidden;
+  padding: 0;
+}
+.organization-dates {
+  display: grid;
+  gap: 3px;
+  color: var(--muted);
+  font-size: var(--font-size-small);
+  font-variant-numeric: tabular-nums;
+}
+.organization-drilldown-note {
+  margin: 0;
+}
+
+.organization-applications-page :global(.card) {
+  box-shadow: none;
+  border-radius: var(--radius-card);
+}
+
+.organization-applications-page :global(.document-table-wrap) :global(.ant-table) {
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+.organization-applications-page :global(.document-table-wrap) :global(.ant-table-thead) > tr > th {
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+.organization-applications-page :global(.document-table-wrap) :global(.ant-table-cell) {
+  padding: 16px 24px !important;
+  overflow-wrap: anywhere;
+}
+.organization-applications-page :global(.application-title-cell) strong {
+  font-size: 0.875rem;
+  color: var(--ink);
+}
+.organization-applications-page :global(.application-title-cell) span {
+  font-size: var(--font-size-small);
+  color: var(--muted);
+}
+
+.statistics-cell {
+  display: grid;
+  gap: 4px;
+}
+.statistics-cell strong {
+  color: var(--ink-soft);
+  font-weight: 600;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+.statistics-cell span {
+  color: var(--muted);
+  font-size: var(--font-size-small);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 767px) {
+  .organization-drilldown-note {
+    flex-wrap: wrap;
+  }
+  .organization-applications-page > :global(.page-heading) {
+    align-items: start;
+  }
+}
+.dates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+@media (min-width: 768px) {
+  .department-retry:global(.ant-btn) {
+    display: none;
+  }
+}

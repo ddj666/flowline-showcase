@@ -1,0 +1,114 @@
+* {
+  box-sizing: border-box;
+}
+html {
+  min-width: 320px;
+  min-height: 100%;
+}
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  font-size: var(--font-size-body);
+  line-height: 1.57143;
+  font-variant-numeric: tabular-nums;
+}
+button,
+input,
+select {
+  font: inherit;
+}
+button {
+  color: inherit;
+}
+small {
+  font-size: var(--font-size-small);
+  line-height: 1.53846;
+}
+h1 {
+  font-size: var(--font-size-title);
+  font-weight: 600;
+  line-height: 1.33333;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+h2 {
+  line-height: 1.5;
+  font-size: var(--font-size-section);
+  font-weight: 600;
+}
+p {
+  text-wrap: pretty;
+}
+:is(button, input, select, textarea, a, summary, [tabindex='0']):focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+.ant-input-outlined:focus-visible,
+:is(.ant-input-outlined, .ant-select-outlined, .ant-picker-outlined, .ant-input-number-outlined):has(
+  input:focus-visible
+) {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+.ant-pagination .ant-pagination-item:not(.ant-pagination-item-active),
+.ant-pagination :is(.ant-pagination-prev, .ant-pagination-next) > .ant-pagination-item-link {
+  border: 1px solid var(--control-border);
+}
+.ant-pagination .ant-pagination-disabled > .ant-pagination-item-link,
+.ant-pagination.ant-pagination-disabled .ant-pagination-item {
+  border-color: var(--control-border-disabled);
+}
+html {
+  scroll-padding-top: calc(var(--topbar-height) + var(--space-md));
+}
+button:disabled {
+  cursor: not-allowed;
+}
+a {
+  color: inherit;
+}
+#root {
+  min-height: 100vh;
+}
+::selection {
+  background: var(--blue-soft);
+  color: var(--blue-active);
+}
+.document-number {
+  font-family: var(--font-code);
+  font-size: 0.8125rem;
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+.numeric-value {
+  font-family: var(--font-number);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(.button, .ant-btn):not(:disabled):active {
+    scale: 0.98;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(
+    button,
+    a,
+    input,
+    select,
+    textarea,
+    [role='button'],
+    .ant-table-cell,
+    .ant-popover,
+    .ant-dropdown,
+    .ant-modal,
+    .ant-drawer,
+    .ant-skeleton *
+  ) {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

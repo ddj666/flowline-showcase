@@ -1,0 +1,61 @@
+# Flowline 的本地依赖：MySQL、Redis、RabbitMQ。用于在新机器上一条命令准备好开发环境。
+#
+# 启动前在终端设置两个管理员密码（不要写进仓库）：
+#   $env:FLOWLINE_COMPOSE_MYSQL_ROOT_PASSWORD = '...'
+#   $env:FLOWLINE_COMPOSE_RABBITMQ_PASSWORD = '...'
+#   docker compose up -d --wait
+# 端口被占用时用 FLOWLINE_COMPOSE_*_PORT 改。MySQL 的容器内端口与宿主机端口保持一致，
+# 因为初始化程序会核对 @@port。初始化时加 -AccountHost '%'，见 docs/development.md。
+name: flowline
+
+services:
+  mysql:
+    image: mysql:9.7
+    command: ["--port=${FLOWLINE_COMPOSE_MYSQL_PORT:-3306}", "--mysqlx=0"]
+    environment:
+      MYSQL_ROOT_PASSWORD: ${FLOWLINE_COMPOSE_MYSQL_ROOT_PASSWORD:?set FLOWLINE_COMPOSE_MYSQL_ROOT_PASSWORD}
+    ports:
+      - "127.0.0.1:${FLOWLINE_COMPOSE_MYSQL_PORT:-3306}:${FLOWLINE_COMPOSE_MYSQL_PORT:-3306}"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      # 只用 TCP 检查：镜像初始化期间会先起一个只监听 socket 的临时服务器。
+      test: ["CMD-SHELL", "mysqladmin ping --protocol=tcp -h127.0.0.1 -P${FLOWLINE_COMPOSE_MYSQL_PORT:-3306} -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  redis:
+    image: redis:7.4-alpine
+    # 登录会话和缓存共用一个实例，满了时拒绝写入而不是淘汰会话。
+    command: ["redis-server", "--maxmemory-policy", "noeviction"]
+    ports:
+      - "127.0.0.1:${FLOWLINE_COMPOSE_REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  rabbitmq:
+    image: rabbitmq:4.4.0-management
+    environment:
+      RABBITMQ_DEFAULT_USER: flowline
+      RABBITMQ_DEFAULT_PASS: ${FLOWLINE_COMPOSE_RABBITMQ_PASSWORD:?set FLOWLINE_COMPOSE_RABBITMQ_PASSWORD}
+    ports:
+      - "127.0.0.1:${FLOWLINE_COMPOSE_AMQP_PORT:-5672}:5672"
+      - "127.0.0.1:${FLOWLINE_COMPOSE_RABBITMQ_MANAGEMENT_PORT:-15672}:15672"
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+
+volumes:
+  mysql-data:
+  redis-data:
+  rabbitmq-data:

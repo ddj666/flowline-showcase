@@ -1,0 +1,147 @@
+.tasks-page {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  flex-direction: column;
+}
+.tasks-list-card :global(.ant-tabs-nav) {
+  margin: 0;
+  padding: 0 24px;
+}
+.tasks-list-card :global(.ant-tabs-tab) {
+  padding: 16px 4px;
+  font-size: 0.875rem;
+}
+.tasks-result-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 24px;
+  color: var(--muted);
+  font-size: var(--font-size-small);
+}
+.tasks-result-meta i {
+  padding: 0 6px;
+  color: var(--line);
+  font-style: normal;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+}
+.actions a {
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: var(--blue-soft, #edf4ff);
+  font-weight: 600;
+}
+.tasks-page :global(.document-table-wrap) :global(.ant-table-tbody tr.ant-table-row > td) {
+  height: 76px;
+  padding-block: 10px;
+}
+.tasks-page :global(.document-table-wrap) :global(.ant-table-small .ant-table-tbody tr.ant-table-row > td) {
+  height: 60px;
+  padding-block: 5px;
+}
+.tasks-page :global(.document-table-wrap) :global(.application-title-cell) strong {
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.tasks-page :global(.document-table-wrap) :global(.application-title-cell) span,
+.tasks-page :global(.document-table-wrap) :global(.app-date-cell) small {
+  color: var(--muted);
+  font-size: var(--font-size-small);
+}
+.tasks-page :global(.document-table-wrap) :global(.app-date-cell) span {
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+}
+.tasks-page :global(.document-table-wrap) :global(.application-money) {
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.tasks-page :global(.document-table-wrap) :global(.ant-btn-link) {
+  padding-inline: 0;
+}
+.tasks-page :global(.document-table-wrap) :global(.ant-table-cell-fix-left),
+.tasks-page :global(.document-table-wrap) :global(.ant-table-cell-fix-right) {
+  background: var(--paper);
+}
+.tasks-page :global(.document-table-wrap) :global(.ant-table-thead) :global(.ant-table-cell-fix-left),
+.tasks-page :global(.document-table-wrap) :global(.ant-table-thead) :global(.ant-table-cell-fix-right) {
+  background: var(--canvas);
+}
+.tasks-page :global(.todo-count) {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 7px;
+  border-radius: 4px;
+  background: var(--canvas);
+  color: var(--blue);
+  font-size: var(--font-size-small);
+}
+
+.tasks-page .returned-task > td {
+  background: var(--request-progress-bg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tasks-page .returned-task > td {
+    animation: returned-task-fade 0.6s 2.6s ease-out forwards;
+  }
+  @keyframes returned-task-fade {
+    to {
+      background: var(--paper);
+    }
+  }
+}
+
+@media (max-width: 767px) {
+  .tasks-result-meta {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .tasks-result-meta {
+    padding: 12px;
+  }
+}
+
+.tasks-list-card footer :is(.process, .details, .preview) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 42px;
+  min-width: 88px;
+  padding: 0 12px;
+  border-radius: var(--radius-control);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+}
+.tasks-list-card footer .process {
+  color: white;
+  background: var(--blue);
+}
+.tasks-list-card footer .details {
+  color: var(--blue);
+  border: 1px solid var(--control-border);
+  background: var(--paper);
+}
+.tasks-list-card footer .preview {
+  min-width: 64px;
+  color: var(--ink-soft);
+}
+.tasks-list-card footer :is(.process, .details, .preview):focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.tasks-list-card :global(.document-card) footer {
+  gap: 8px;
+}

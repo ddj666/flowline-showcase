@@ -1,0 +1,17 @@
+gradle.beforeProject { project ->
+    if (System.getProperty("os.name").startsWith("Windows")) {
+        def plugin = project.name == "app" ? "com.facebook.react" : "com.android.library"
+        project.pluginManager.withPlugin(plugin) {
+            project.androidComponents.finalizeDsl { android ->
+                if (project.name == "app" || android.externalNativeBuild.cmake.path != null) {
+                    android.externalNativeBuild.cmake.buildStagingDirectory =
+                        new File(gradle.gradleUserHomeDir, "fl/" + Integer.toHexString(project.projectDir.path.hashCode()))
+                    def args = android.defaultConfig.externalNativeBuild.cmake.arguments
+                    args.add("-DCMAKE_OBJECT_PATH_MAX=258")
+                    def ninja = new File(project.rootDir, "../../.local-backups/ninja/bin/ninja.exe")
+                    if (ninja.exists()) args.add("-DCMAKE_MAKE_PROGRAM=" + ninja.canonicalPath.replace('\\','/'))
+                }
+            }
+        }
+    }
+}

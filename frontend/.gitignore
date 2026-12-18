@@ -1,0 +1,59 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+.pnpm-store/
+dist
+dist-ssr
+*.local
+
+# Generated caches and test reports
+/.cache/
+/.vite/
+/coverage/
+/test-results/
+/playwright-report/
+/blob-report/
+*.tsbuildinfo
+
+# Local tooling and test artifacts
+/tests/
+/scripts/*
+!/scripts/sync-contract.mjs
+/design/
+/vitest*.config.*
+!/vitest.config.ts
+/tsconfig.ui.json
+/.oxlintrc.json
+/AGENTS.md
+
+# Editor directories and files
+.vscode/
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Local coding-agent tools
+/.codex/
+/.agents/
+
+# Local project documents and backups
+/docs/
+/GLOSSARY.md
+/.local-backups/
+
+# Environment files and credentials
+.env
+.env.*
+*.pem
+*.key

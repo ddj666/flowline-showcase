@@ -1,0 +1,5 @@
+{
+  "demo": "com.flowline.mobile.demo",
+  "development": "com.flowline.mobile.dev",
+  "origin": "https://localhost:5189"
+}

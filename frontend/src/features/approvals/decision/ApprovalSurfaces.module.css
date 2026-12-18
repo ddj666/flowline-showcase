@@ -1,0 +1,77 @@
+/* 审批按钮、确认弹窗与结果区。 */
+.approval-dialog-content :global(.ant-alert) {
+  margin-bottom: 14px;
+}
+.approval-opinion-form {
+  margin-top: 12px;
+}
+.approval-opinion-form :global(.ant-form-item-label) > label {
+  font-size: 0.875rem;
+}
+.approval-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.approval-dialog-actions :global(.ant-btn) {
+  font-size: 0.875rem;
+}
+.detail-announcement {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.approval-result {
+  margin: 0 0 16px;
+  padding: 14px 18px;
+  border-left: 3px solid var(--blue);
+}
+.approval-result h2 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 1rem;
+}
+.approval-result p {
+  margin: 6px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.task-action-card {
+  padding: 24px;
+}
+.task-action-card h2 {
+  margin: 7px 0;
+  color: var(--ink);
+  font-size: 1rem;
+}
+.task-action-card p {
+  overflow-wrap: anywhere;
+  margin: 5px 0;
+  color: var(--muted);
+  font-size: var(--font-size-small);
+}
+.task-action-buttons {
+  display: flex;
+  gap: 8px;
+  margin-top: 13px;
+}
+.task-action-buttons :global(.ant-btn) {
+  flex: 1;
+  font-size: 0.875rem;
+}
+.readonly-task-note {
+  display: flex;
+  gap: 7px;
+  padding: 12px;
+  border-radius: 7px;
+  color: var(--muted);
+  background: var(--canvas);
+  font-size: var(--font-size-small);
+  line-height: 1.6;
+}
+.readonly-task-note svg {
+  flex: 0 0 auto;
+}

@@ -1,0 +1,18 @@
+# Private/local materials
+/docs/
+/evidence/
+/logs/
+/bin/
+/test-results/
+/coverage.out
+.env
+.env.*
+/tests/
+
+# Local fixtures and reference material
+*_test.go
+!/cmd/**/*_test.go
+!/internal/**/*_test.go
+!/db/**/*_test.go
+/api/
+/scripts/archive/

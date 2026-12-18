@@ -1,0 +1,20 @@
+.identity {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  color: var(--muted);
+  font-size: var(--font-size-small);
+  line-height: 1.5;
+  text-align: left;
+}
+.name {
+  color: var(--ink);
+  font-size: 0.875rem;
+}
+.identity.identity,
+.identity.identity > span {
+  white-space: normal;
+  overflow: visible;
+  max-width: none;
+  text-overflow: clip;
+}

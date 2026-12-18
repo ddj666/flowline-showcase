@@ -1,0 +1,27 @@
+version: '2'
+linters:
+  default: none
+  enable:
+    - govet
+    - ineffassign
+    - depguard
+  settings:
+    depguard:
+      rules:
+        infrastructure:
+          files:
+            - '**/internal/infrastructure/**'
+          deny:
+            - pkg: github.com/ddj666/flowline-showcase/backend/internal/service
+              desc: infrastructure 不能依赖 service，公共类型请下沉到 domain 或 model
+        domain:
+          files:
+            - '**/internal/domain/**'
+          deny:
+            - pkg: gorm.io/gorm
+              desc: domain 保持纯 Go
+            - pkg: github.com/gin-gonic/gin
+              desc: domain 保持纯 Go
+formatters:
+  enable:
+    - gofmt
