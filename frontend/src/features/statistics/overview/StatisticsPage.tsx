@@ -36,7 +36,11 @@ export default function StatisticsPage() {
         </div>
         <div className={styles['statistics-heading-actions']}>
           <span className={styles['statistics-updated']}>
-            {data ? `概览更新于 ${formatStatisticsDateTime(data.generatedAt)}` : ''}
+            {data
+              ? `概览更新于 ${formatStatisticsDateTime(data.generatedAt)}`
+              : query.isPending
+                ? '正在加载统计数据…'
+                : ''}
           </span>
           <Button
             icon={<Icon name="refresh" size={15} />}
@@ -78,6 +82,7 @@ export default function StatisticsPage() {
             <article className={`${styles['statistics-status-card']} ${toneClasses[item.tone]}`} key={item.label}>
               <span>{item.label}</span>
               <strong>{data ? item.value : '—'}</strong>
+              {query.isPending && <small aria-hidden="true">&nbsp;</small>}
             </article>
           ),
         )}

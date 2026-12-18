@@ -37,7 +37,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.frontend == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 25
     defaults:
       run:
         working-directory: frontend
@@ -59,6 +59,23 @@ jobs:
       - run: pnpm test:typecheck
       - run: pnpm test:run
       - run: pnpm build:checked
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+      - name: Playwright with isolated Go API
+        id: browser
+        working-directory: backend
+        run: bash scripts/test-contract-ci.sh browser
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: failure() && steps.browser.outcome == 'failure'
+        with:
+          name: browser-failure-${{ github.run_attempt }}
+          path: |
+            frontend/test-results/flowline-e2e/failure.json
+            frontend/test-results/flowline-e2e/failure.png
+          retention-days: 1
+          if-no-files-found: ignore
 
   mobile:
     needs: changes
@@ -81,6 +98,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm --dir mobile typecheck
       - run: node --test "mobile/tests/**/*.test.mjs"
+      - name: React Native component interactions
+        run: pnpm --dir mobile test:components
       - run: pnpm --dir mobile export:android
 
   android:

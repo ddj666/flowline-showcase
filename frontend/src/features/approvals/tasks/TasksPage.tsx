@@ -7,7 +7,7 @@ import {
 } from '@/features/applications'
 import StatusTag from '@/shared/components/ApplicationStatusTag'
 import { ApprovalHint } from '@/shared/components/ApprovalIndicators'
-import { DateRangeInput } from '@/shared/components/DateInput'
+import { DateRangeInput, useDateRangeValidation } from '@/shared/components/DateInput'
 import Icon from '@/shared/components/Icon'
 import {
   DocumentCard,
@@ -19,10 +19,12 @@ import {
   useListMode,
 } from '@/shared/components/ListPresentation'
 import { QueryResultFeedback } from '@/shared/components/QueryFeedback'
+import { useListKeywordValidation } from '@/shared/hooks/list-hooks'
 import { isSameTabLinkClick } from '@/shared/navigation/navigation'
 import { useSessionQuery } from '@/shared/session/queries'
 import type { ReadTask } from '@/shared/types/approval'
 import { formatApprovalWait, formatShortDateTime } from '@/shared/utils/format'
+import { normalizeListKeyword } from '@/shared/utils/list-query'
 import { formatMoneyCents } from '@/shared/utils/money'
 import { Drawer, Alert, Button as AntButton, Select as AntSelect, Input, Tabs, Tag } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
@@ -54,15 +56,6 @@ export default function TasksPage() {
     total,
     currentPage,
     resetFilters,
-    keyword,
-    setKeyword,
-    from,
-    setFrom,
-    to,
-    setTo,
-    result,
-    setResult,
-    applyFilters,
     changeTab,
     returnedTask,
     exchangeReturn,
@@ -138,54 +131,7 @@ export default function TasksPage() {
             { key: 'done', label: '我已审批' },
           ]}
         />
-        <div className="list-filter-bar">
-          <Input
-            {...model.search.inputProps}
-            status={model.search.error ? 'error' : undefined}
-            allowClear
-            aria-label="任务搜索"
-            prefix={<Icon name="search" size={15} />}
-            placeholder="搜索申请编号、标题或节点"
-            value={keyword}
-            onChange={(event) => setKeyword(event.target.value)}
-            onPressEnter={applyFilters}
-          />
-          {model.search.error && (
-            <span className="list-keyword-error" role="alert" id={model.search.errorId}>
-              {model.search.error}
-            </span>
-          )}
-          <ListFilters
-            validateKeyword={model.search.validate}
-            cancel={model.cancelFilters}
-            apply={applyFilters}
-            reset={resetFilters}
-            count={
-              Number(Boolean(model.applied.keyword)) +
-              Number(Boolean(model.applied.from || model.applied.to)) +
-              Number(tab === 'done' && model.applied.result !== '全部结果')
-            }
-          >
-            <DateRangeInput
-              error={model.dateRangeError}
-              endRef={model.endRef}
-              label={tab === 'todo' ? '任务创建日期' : '任务完成日期'}
-
-              from={from}
-              to={to}
-              onFromChange={setFrom}
-              onToChange={setTo}
-            />
-            {tab === 'done' && (
-              <AntSelect
-                aria-label="本人处理结果"
-                value={result}
-                onChange={setResult}
-                options={['全部结果', '通过', '驳回'].map((value) => ({ value, label: value }))}
-              />
-            )}
-          </ListFilters>
-        </div>
+        <TaskFilters tab={tab} applied={model.applied} applyFilters={model.applyFilters} resetFilters={resetFilters} />
 
         <div className={styles['tasks-result-meta']}>
           <span>{tab === 'todo' ? '按任务创建时间由早到晚排列' : '按任务完成时间由近到远排列'}</span>
@@ -432,5 +378,90 @@ function taskLink(
     >
       {tab === 'todo' ? '去处理' : '查看详情'}
     </Link>
+  )
+}
+
+// 草稿只在筛选区更新。应用条件后由 URL 驱动列表查询和翻页。
+function TaskFilters({
+  tab,
+  applied,
+  applyFilters: apply,
+  resetFilters: reset,
+}: Pick<ReturnType<typeof useTasksListController>, 'tab' | 'applied' | 'applyFilters' | 'resetFilters'>) {
+  const [keyword, setKeyword] = useState(applied.keyword)
+  const search = useListKeywordValidation(keyword)
+  const [from, setFrom] = useState(applied.from)
+  const [to, setTo] = useState(applied.to)
+  const [result, setResult] = useState(applied.result)
+  const { dateRangeError, endRef, validateDateRange, clearDateRangeError } = useDateRangeValidation(from, to)
+  const cancelFilters = () => {
+    setFrom(applied.from)
+    setTo(applied.to)
+    setResult(applied.result)
+    clearDateRangeError()
+  }
+  const applyFilters = () => {
+    if (!search.validate() || !validateDateRange()) return false
+    const next = { keyword: normalizeListKeyword(keyword), from, to, result }
+    apply(next)
+    return true
+  }
+  const resetFilters = () => {
+    clearDateRangeError()
+    setKeyword('')
+    setFrom('')
+    setTo('')
+    setResult('全部结果')
+    reset()
+  }
+  return (
+    <div className="list-filter-bar">
+      <Input
+        {...search.inputProps}
+        status={search.error ? 'error' : undefined}
+        allowClear
+        aria-label="任务搜索"
+        prefix={<Icon name="search" size={15} />}
+        placeholder="搜索申请编号、标题或节点"
+        value={keyword}
+        onChange={(event) => setKeyword(event.target.value)}
+        onPressEnter={applyFilters}
+      />
+      {search.error && (
+        <span className="list-keyword-error" role="alert" id={search.errorId}>
+          {search.error}
+        </span>
+      )}
+      <ListFilters
+        validateKeyword={search.validate}
+        cancel={cancelFilters}
+        apply={applyFilters}
+        reset={resetFilters}
+        count={
+          Number(Boolean(applied.keyword)) +
+          Number(Boolean(applied.from || applied.to)) +
+          Number(tab === 'done' && applied.result !== '全部结果')
+        }
+      >
+        <DateRangeInput
+          error={dateRangeError}
+          endRef={endRef}
+          label={tab === 'todo' ? '任务创建日期' : '任务完成日期'}
+
+          from={from}
+          to={to}
+          onFromChange={setFrom}
+          onToChange={setTo}
+        />
+        {tab === 'done' && (
+          <AntSelect
+            aria-label="本人处理结果"
+            value={result}
+            onChange={setResult}
+            options={['全部结果', '通过', '驳回'].map((value) => ({ value, label: value }))}
+          />
+        )}
+      </ListFilters>
+    </div>
   )
 }

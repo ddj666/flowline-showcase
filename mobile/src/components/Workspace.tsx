@@ -1,5 +1,6 @@
 import { AccountIcon, ReadFeedback, Pager, StatusTag } from './Feedback'
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useRef, useState, useEffect } from 'react'
+import { correctedPage } from '../features/workspaceState'
 import {
   AppState,
   BackHandler,
@@ -128,6 +129,10 @@ export default function Workspace({ profile }: { profile: Profile }) {
         10,
       ),
   })
+  const canonicalPage = correctedPage(page, applications.data?.page, !!filter && focused && applications.isSuccess && !applications.isFetching)
+  useEffect(() => {
+    if (canonicalPage !== page) setPage((current) => (current === page ? canonicalPage : current))
+  }, [page, canonicalPage])
   function go(next: Tab, mode: 'todo' | 'done' = 'todo') {
     if (next === '审批' && !approver) return
     start(mode)
@@ -289,10 +294,24 @@ export default function Workspace({ profile }: { profile: Profile }) {
                     <Text style={{ color: '#985407' }}>待确认 · {p.number} · {supportsDecision(p) ? '查询结果 ›' : '版本不支持，请人工核对'}</Text>
                   </Pressable>
                 ))}
-                {Object.entries(recovery.results).map(([task, result]) => (
-                  <Text key={task} style={s.card}>
-                    已核对 · {result}
-                  </Text>
+                {recovery.results.length > 0 && (
+                  <View style={s.row}>
+                    <Text style={s.section}>最近核对</Text>
+                    <Link label="清除全部提示" onPress={recovery.clearResults} />
+                  </View>
+                )}
+                {recovery.results.map(({ taskId, text }) => (
+                  <View key={taskId} style={[s.card, s.row]}>
+                    <Text style={{ flex: 1 }}>已核对 · {text}</Text>
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={'关闭提示 ' + text}
+                      hitSlop={8}
+                      onPress={() => recovery.dismiss(taskId)}
+                    >
+                      <Text style={s.link}>关闭</Text>
+                    </Pressable>
+                  </View>
                 ))}
               </>
             )}

@@ -138,6 +138,7 @@ export function ApprovalDurationPanel({
           {
             <QueryFeedback
               label="审批平均耗时"
+              showPending={false}
               pending={durationQuery.isPending}
               fetching={durationQuery.isFetching}
               failed={durationQuery.isError}

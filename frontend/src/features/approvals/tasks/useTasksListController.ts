@@ -1,6 +1,5 @@
 import { fetchGoTaskPage, type TaskPageFilters } from './api'
-import { useListPageSync, useListKeywordValidation, useListScroll } from '@/shared/hooks/list-hooks'
-import { useDateRangeValidation } from '@/shared/components/DateInput'
+import { useListPageSync, useListScroll } from '@/shared/hooks/list-hooks'
 import { useQueryRefresh } from '@/shared/hooks/useQueryRefresh'
 import { replaceLocation } from '@/shared/navigation/navigation'
 import { applicationPath } from '@/shared/navigation/paths'
@@ -10,9 +9,9 @@ import type { SessionProfile } from '@/shared/session/session'
 import { isForbiddenQueryError } from '@/shared/session/session'
 import { getSessionEpoch, useSessionEpoch, useSessionReady } from '@/shared/session/session-state'
 import type { ReadTask } from '@/shared/types/approval'
-import { correctedPageSearch, normalizeListKeyword, readPagination } from '@/shared/utils/list-query'
+import { correctedPageSearch, readPagination } from '@/shared/utils/list-query'
 import { useQuery } from '@tanstack/react-query'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 
 type TaskTab = 'todo' | 'done'
@@ -64,11 +63,6 @@ export function useTasksListController() {
     result: tab === 'done' ? (initialParams.get('result') ?? '全部结果') : '全部结果',
   }
   const { page, pageSize } = readPagination(initialParams)
-  const [keyword, setKeyword] = useState(applied.keyword)
-  const search = useListKeywordValidation(keyword)
-  const [from, setFrom] = useState(applied.from)
-  const [to, setTo] = useState(applied.to)
-  const [result, setResult] = useState(applied.result)
   const sessionQuery = useSessionQuery()
   const activeQuery = useTaskPageQuery(tab, { ...applied, page, pageSize })
   const activeLabel = tab === 'todo' ? '待办' : '已办'
@@ -127,28 +121,8 @@ export function useTasksListController() {
     rememberTaskList(sessionQuery.data, activeTab, destination)
     replaceLocation(destination)
   }
-  const { dateRangeError, endRef, validateDateRange, clearDateRangeError } = useDateRangeValidation(from, to)
-  const cancelFilters = () => {
-    setFrom(applied.from)
-    setTo(applied.to)
-    setResult(applied.result)
-    clearDateRangeError()
-  }
-  const applyFilters = () => {
-    if (!search.validate() || !validateDateRange()) return false
-    const next = { keyword: normalizeListKeyword(keyword), from, to, result }
-    saveQuery(next, tab, 1)
-    return true
-  }
-  const resetFilters = () => {
-    clearDateRangeError()
-    const next = { keyword: '', from: '', to: '', result: '全部结果' }
-    setKeyword('')
-    setFrom('')
-    setTo('')
-    setResult('全部结果')
-    saveQuery(next, tab, 1)
-  }
+  const applyFilters = (next: typeof applied) => saveQuery(next, tab, 1)
+  const resetFilters = () => applyFilters({ keyword: '', from: '', to: '', result: '全部结果' })
   const changePage = (nextPage: number) => {
     saveQuery(applied, tab, nextPage)
   }
@@ -164,15 +138,6 @@ export function useTasksListController() {
   const taskPath = (task: ReadTask) => applicationPath(task.applicationId, { taskId: task.taskId, from: address })
   return {
     tab,
-    search,
-    keyword,
-    setKeyword,
-    from,
-    setFrom,
-    to,
-    setTo,
-    result,
-    setResult,
     applied,
     page,
     changePage,
@@ -188,9 +153,6 @@ export function useTasksListController() {
     hasFilters,
     total,
     currentPage,
-    dateRangeError,
-    endRef,
-    cancelFilters,
     applyFilters,
     resetFilters,
     changeTab,

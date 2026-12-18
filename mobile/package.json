@@ -9,6 +9,7 @@
     "android:dev": "expo start --dev-client --localhost",
     "prebuild:android": "expo prebuild --platform android --no-install",
     "typecheck": "tsc --noEmit",
+    "test:components": "jest --runInBand",
     "export:android": "expo export --platform android"
   },
   "dependencies": {
@@ -38,8 +39,14 @@
     "zustand": "^5.0.15"
   },
   "devDependencies": {
+    "@react-native/babel-preset": "0.88.2",
+    "@react-native/jest-preset": "0.88.2",
     "@react-native/metro-config": "0.88.2",
+    "@testing-library/react-native": "13.3.3",
     "@types/react": "~19.3.0",
+    "babel-jest": "29.7.0",
+    "jest": "29.7.0",
+    "react-test-renderer": "19.3.0",
     "typescript": "~6.0.3"
   }
 }

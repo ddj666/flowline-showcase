@@ -44,6 +44,8 @@ class ScopeTest(unittest.TestCase):
                 "scripts/android-paths.gradle": {"android", "mobile"},
                 "mobile/plugins/withDemo.js": {"android", "mobile"},
                 "mobile/tests/nested/session.test.mjs": {"mobile"},
+                "mobile/tests/components.test.jsx": {"mobile"},
+                "frontend/e2e/browser.mjs": ALL - {"android", "mobile"},
                 "packages/flowline-core/src/tasks.ts": ALL,
                 "backend/internal/contract/contract.go": ALL,
                 "backend/internal/account/auth/logout.go": ALL - {"android"},

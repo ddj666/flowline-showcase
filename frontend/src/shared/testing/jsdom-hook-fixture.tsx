@@ -1,4 +1,5 @@
 import { createRequire } from 'node:module'
+import { setTimeout as nextTimer } from 'node:timers/promises'
 import { act, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -32,6 +33,8 @@ export function codeFixture() {
     async cleanup() {
       await act(async () => root.unmount())
       client.clear()
+      // Query 已排队的通知使用零延时定时器，清空缓存不会撤销它们。
+      await nextTimer(0)
       win.close()
       vi.unstubAllGlobals()
     },

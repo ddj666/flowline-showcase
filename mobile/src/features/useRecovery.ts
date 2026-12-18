@@ -1,5 +1,6 @@
 import { origin } from '../platform/runtime'
-import { useEffect, useRef, useState } from 'react'
+import { eligibility, notices } from './workspaceState'
+import { useEffect, useReducer, useRef, useState } from 'react'
 import { AppState } from 'react-native'
 import { addNetworkStateListener } from 'expo-network'
 import { supportsDecision, finalizeRequest, unresolved, receipt, type Pending } from '@flowline/core/decision'
@@ -28,7 +29,9 @@ async function reachable(signal: AbortSignal) {
 
 export function useRecovery(contextId: string, owner: string, records?: Pending[]) {
   const workers = useRef(new Map<string, ReturnType<typeof createRecovery>>()).current
-  const [results, setResults] = useState<Record<string, string>>({})
+  const [results, dispatch] = useReducer(notices, [])
+  const dismiss = (taskId: string) => dispatch({ type: 'dismiss', taskId })
+  const clearResults = () => dispatch({ type: 'clear' })
   const [eligible, setEligible] = useState<Record<string, boolean>>({})
   const [sending, setSending] = useState<string>()
   useEffect(() => {
@@ -59,6 +62,7 @@ export function useRecovery(contextId: string, owner: string, records?: Pending[
       if (!records.some((p) => p.operationId === id)) {
         worker.stop()
         workers.delete(id)
+        setEligible((old) => eligibility(old, id, false))
       }
     }
     for (const p of records) {
@@ -72,15 +76,15 @@ export function useRecovery(contextId: string, owner: string, records?: Pending[
             signal,
           )
           if (signal.aborted || !current()) throw new Error('查询已取消')
-          setEligible((old) => ({ ...old, [p.operationId]: unresolved(response, p) }))
+          setEligible((old) => eligibility(old, p.operationId, unresolved(response, p)))
           return receipt(response, p, true)
         },
         async (result) => {
           if (!current()) return
-          setEligible((old) => ({ ...old, [p.operationId]: false }))
+          setEligible((old) => eligibility(old, p.operationId, false))
           await removePending(owner, p)
           if (!current()) return
-          setResults((old) => ({ ...old, [p.taskId]: p.number + ' · ' + result }))
+          dispatch({ type: 'show', notice: { taskId: p.taskId, text: p.number + ' · ' + result } })
           await Promise.all([
             queries.invalidateQueries({ queryKey: ['journal', owner, contextId] }),
             queries.invalidateQueries({ queryKey: [contextId] }),
@@ -97,7 +101,7 @@ export function useRecovery(contextId: string, owner: string, records?: Pending[
     const id = p.operationId
     if (!supportsDecision(p) || !eligible[id]) return false
     return workers.get(id)?.finalize(async (signal) => {
-      setEligible((old) => ({ ...old, [id]: false }))
+      setEligible((old) => eligibility(old, id, false))
       const response = await readBusiness(
         contextId,
         '/operations/' + encodeURIComponent(id) + '/finalize',
@@ -109,11 +113,7 @@ export function useRecovery(contextId: string, owner: string, records?: Pending[
   }
   function begin(p: Pending) {
     setSending(p.operationId)
-    setResults((old) => {
-      const next = { ...old }
-      delete next[p.taskId]
-      return next
-    })
+    dismiss(p.taskId)
   }
-  return { results, eligible, finalize, begin, setSending, check: (id: string) => workers.get(id)?.wake() }
+  return { results, dismiss, clearResults, eligible, finalize, begin, setSending, check: (id: string) => workers.get(id)?.wake() }
 }

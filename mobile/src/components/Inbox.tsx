@@ -2,7 +2,8 @@ import { ReadFeedback, Pager, StatusTag } from './Feedback'
 import ApprovalDetail from './ApprovalDetail'
 import type { ComponentProps } from 'react'
 import type { Target } from '@flowline/core/decision'
-import { memo, useState } from 'react'
+import { memo, useState, useEffect } from 'react'
+import { correctedPage } from '../features/workspaceState'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { useQuery } from '@tanstack/react-query'
 
@@ -20,6 +21,10 @@ export default function Inbox({ profile, owner, recovery, initial, toTop }: Prop
   const approver = profile.qualifications.includes('approver')
   const tasks = useQuery({ ...taskPage(profile, tab, page), enabled: approver })
 
+  const canonicalPage = correctedPage(page, tasks.data?.page, tasks.isSuccess && !tasks.isFetching)
+  useEffect(() => {
+    if (canonicalPage !== page) setPage((current) => (current === page ? canonicalPage : current))
+  }, [page, canonicalPage])
   const result = tasks.data
   return (
     <>

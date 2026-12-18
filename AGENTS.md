@@ -48,8 +48,11 @@ API 与通知进程分别运行。通知异常时分别确认业务写入结果�
 | 接口或业务状态 | `backend/` | 使用隔离实例。执行 `pwsh -NoProfile -File ./scripts/Test-Integration.ps1 -Scenario approval`，按场景将参数换为 `rejection`、`recovery`、`reporting`、`contract`、`sessions`、`schema8` 或 `maintenance` |
 | React | `frontend/` | 按需运行 `pnpm lint`、`pnpm format:check`、`pnpm test:typecheck`、`pnpm test:run`、`pnpm build:checked` |
 | Android | `mobile/` | `pnpm typecheck`、`pnpm export:android`，按[移动端清单](docs/mobile-acceptance.md)验证实际页面和返回操作 |
+| 移动组件 | 仓库根目录 | 2026-12-18 增加 F12 交互回归。执行 `pnpm --dir mobile test:components`，同时保留 Node 业务测试和 Android 编译 |
 | 浏览器交互 | `frontend/` | 先用 `pnpm build:checked` 更新构建产物，再运行 `pwsh -NoProfile -File ./e2e/Run-Local.ps1`，检查实际操作结果 |
 
 2026-12-18 增加[隔离会话、数据库迁移和 Android 原生编译检查](docs/development.md#双端会话迁移和原生编译)。构建入口或原生插件改动时在根目录运行 `pwsh -NoProfile -File ./.github/scripts/check-android.ps1`。
 
 行为或命令变化时同步对应说明。增删移动源码时同步逐文件职责。验收结果按场景记录，复验通过的问题转入本机 `docs/local/resolved-issues.md`。
+
+2026-12-18 更新[前端验收记录](docs/mobile-acceptance.md#前端求职专项)、[Web 性能报告](docs/web-performance.md)与[跨端演示](docs/showcase/README.md)。

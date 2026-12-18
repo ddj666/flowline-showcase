@@ -15,7 +15,7 @@ if (-not (Test-Path -LiteralPath (Join-Path $dist 'index.html'))) { throw 'Run p
 if (-not (Test-Path -LiteralPath (Join-Path $frontend 'node_modules/playwright-core'))) { throw 'Run pnpm install --frozen-lockfile in the repository root first.' }
 if (-not (Test-Path -LiteralPath $runner -PathType Leaf)) { throw 'The backend integration runner is unavailable.' }
 
-$resultDirectory = Join-Path $frontend 'test-results/flowline-e2e'
+$resultDirectory = Join-Path $frontend 'test-results/flowline-e2e' ([guid]::NewGuid().ToString('N'))
 [void][IO.Directory]::CreateDirectory($resultDirectory)
 & $runner -Scenario browser -BrowserDist $dist -BrowserScript $browser -BrowserOutput $resultDirectory
 exit $LASTEXITCODE

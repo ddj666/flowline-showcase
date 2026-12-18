@@ -1,14 +1,54 @@
 # Flowline · Web 与 Android 采购审批平台
 
-申请人在 Web 提交采购单，主管从 Android 站内消息进入审批。即使服务端已经签批、手机却没收到响应，重启后仍能按原操作编号查询结果。
+主管点了通过，服务端已经签批，手机却没收到响应。现在能再点一次吗？
 
-**[两分钟演示视频](docs/showcase/flowline.mp4)　·　[项目一页介绍](docs/showcase/flowline.pdf)　·　[技术问答与演示索引](docs/showcase/README.md)　·　[模拟器性能报告](docs/mobile-performance.md)**
+Flowline 会先显示**结果待确认**。即使强制停止 App，下次启动也会取出原操作编号，自动向 Go 服务查询结果。申请人在 Web 上能看到同一张采购单和唯一的签批记录。
 
-| 消息进入审批 | 核对明细 | 响应丢失 | 重启后恢复 |
-| --- | --- | --- | --- |
-| ![消息中心](docs/showcase/messages.png) | ![采购明细](docs/showcase/detail.png) | ![结果待确认](docs/showcase/unknown.png) | ![查到原审批结果](docs/showcase/restored.png) |
+**[观看两分钟连续实录](docs/showcase/live.mp4) · [分段导览](docs/showcase/README.md) · [Web 源码](frontend/src/features) · [Android 源码](mobile/src) · [Go API](backend/internal) · [CI 运行记录](https://github.com/ddj666/flowline-showcase/actions/workflows/ci.yml)**
 
-前两张来自申请 000027，后两张来自故障注入样本 000036。[查看 000027 的 Web 结果](docs/showcase/web.png)。视频使用隔离环境验收截图，Android 为 API 36 x86_64 模拟器。
+[![Flowline 跨端审批实录封面，点击查看 MP4](docs/showcase/cover.jpg)](docs/showcase/live.mp4)
+
+视频中左右两端同步录制。00:25 提交采购，01:00 审批响应丢失，01:14 强停 App，01:33 回到 Web 核对结果。使用隔离数据和 Android API 36 x86_64 模拟器。浏览器无法预览时可下载 MP4。
+
+## 六个业务页面
+
+| 申请人工作台 | 采购表单 | 审批中心 |
+| --- | --- | --- |
+| [![工作台](docs/showcase/web/dashboard.png)](docs/showcase/web/dashboard.png) | [![采购表单](docs/showcase/web/form.png)](docs/showcase/web/form.png) | [![审批中心](docs/showcase/web/approvals.png)](docs/showcase/web/approvals.png) |
+| **流程设计器** | **组织统计** | **申请详情** |
+| [![流程设计](docs/showcase/web/designer.png)](docs/showcase/web/designer.png) | [![数据统计](docs/showcase/web/statistics.png)](docs/showcase/web/statistics.png) | [![申请详情](docs/showcase/web/detail.png)](docs/showcase/web/detail.png) |
+
+## 从故障现场读源码
+
+| 问题 | 实现与验证 |
+| --- | --- |
+| 两端如何理解同一笔金额和审批结果？ | pnpm 工作区共享 [TypeScript 契约](packages/flowline-core/src/generated)、[分单位金额运算](packages/flowline-core/src/money.ts)和[回执校验](packages/flowline-core/src/decision.ts)。凭证和持久化留在各端。 |
+| 手机重启后如何避免再次签批？ | [确认页面](mobile/src/components/ApprovalDetail.tsx)在发出请求前写入 [SQLCipher 日志](mobile/src/platform/approvalJournal.ts)。[恢复逻辑](mobile/src/features/useRecovery.ts)按原编号补查。查不到结果时保留记录，安全终结后才允许重新操作。 |
+| 性能优化有多大收益？ | [Web 对照实验](docs/web-performance.md)中，审批列表固定输入的 React 提交次数从 21 降到 14，统计页冷加载 CLS 中位数从 0.058677 降至 0.000290。翻页、筛选及统计页 LCP 未见稳定改善。[移动端报告](docs/mobile-performance.md)限模拟器。 |
+| 如何防止回归？ | [Playwright](frontend/e2e/browser.mjs)连接隔离 Go 服务、MySQL 与 Redis，核对正常通过、驳回及丢包恢复。[React Native 交互测试](mobile/tests/components.test.jsx)覆盖连点、已读重试、权限切换、分页和提示清理。 |
+
+## 审批恢复时序
+
+```mermaid
+sequenceDiagram
+    participant W as Web 申请人
+    participant S as Go API
+    participant A as Android 主管
+    participant L as 本地加密日志
+    W->>S: 提交申请并创建待办
+    A->>S: 从站内消息读取申请详情
+    A->>L: 保存操作编号与审批指令
+    A->>S: 提交通过
+    S->>S: 提交事务并记录操作结果
+    S--xA: 代理丢弃成功响应
+    Note over A,L: 结果待确认，强停并重启
+    A->>L: 读取原操作编号
+    A->>S: 查询同一操作
+    S-->>A: 返回已通过的回执
+    A->>L: 核验后清理待确认记录
+    W->>S: 重新读取申请与审批步骤
+    S-->>W: 已通过，一条有效签批
+```
 
 ## 系统如何协作
 
@@ -30,8 +70,6 @@ flowchart TB
 
 - [共享包](packages/flowline-core/src)统一金额换算、契约和回执判断。Web 与 Android 分别处理浏览器会话和原生凭证。
 - [移动端恢复逻辑](mobile/src/features/recovery.ts)按原操作编号查询，网络不可用时退避。已取得回执后，详情读取失败只重试读取。
-- [GitHub Actions 验收](https://github.com/ddj666/flowline-showcase/actions/workflows/ci.yml)覆盖双端测试、Go、接口契约、schema 8 迁移和 Android 无签名编译。2026-12-18 发布独立展示快照，更新展示材料，保留 ARM64 构建能力，本次验收不含真机测试。
-
 ## 按角色使用
 
 | 角色 | 日常操作 |
@@ -43,6 +81,12 @@ flowchart TB
 如果提交后没有收到明确结果，先在待确认操作中查询原操作。已确认提交但详情加载失败时，选择“重试读取”，再查看申请详情。
 
 ## 从源码启动
+
+[开发指南](docs/development.md) · [签名演示包](docs/development.md#独立演示包与-https) · [回归验收](docs/mobile-acceptance.md) · [一页概览](docs/showcase/flowline.pdf)
+
+<details>
+<summary>展开 Windows 安装、初始化与启停命令</summary>
+
 
 在 Windows 中打开 PowerShell 7，进入包含本文件的仓库根目录。先准备 [开发环境](docs/development.md#开发环境) 中的工具、MySQL、RabbitMQ、Redis 和受信任的本地证书。MySQL、Redis 和 RabbitMQ 也可以用 Docker 一次起好，见[用 Docker 准备依赖](docs/development.md#用-docker-准备-mysqlredis-和-rabbitmq)。
 
@@ -105,9 +149,11 @@ pwsh -NoProfile -File ./scripts/Local.ps1 Stop -Apply
 
 从独立目录按[开发指南](docs/development.md#独立环境复验)安装依赖、配置专用端口、预览初始化。用申请人提交一笔采购，主管通过后回到申请人页面核对结果、通知与统计，再停止本次启动的服务。
 
+</details>
+
 ## 项目文档
 
-2026-12-17 更新。统一工作区安装入口，区分 Expo Go 预览和签名演示包，补充跨端优化与验收入口。
+2026-12-18 更新跨端实录、页面截图、性能数据及测试入口。
 
 | 阅读目的 | 推荐入口 |
 | --- | --- |

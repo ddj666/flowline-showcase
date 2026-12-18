@@ -314,11 +314,15 @@ pnpm build:checked
 pwsh -NoProfile -File ./e2e/Run-Local.ps1
 ```
 
-运行器读取已有的 `frontend/dist`，修改源码后先重新构建。需要本机 Chrome 和上述隔离测试依赖。默认使用相邻的 `backend`，可通过 `-BackendRoot` 指定目录。截图保存在 `frontend/test-results/flowline-e2e`。
+运行器读取已有的 `frontend/dist`，修改源码后先重新构建。需要本机 Chrome 和上述隔离测试依赖。默认使用相邻的 `backend`，可通过 `-BackendRoot` 指定目录。本地每轮在 `frontend/test-results/flowline-e2e` 下使用独立目录。失败时记录步骤、错误分类和写入次数，并尽量保存隐藏文字、图片和表单内容的布局截图。
+
+2026-12-18 增加 F11、F12 回归。CI 的 frontend 任务完成生产构建后，在 backend 运行 `bash scripts/test-contract-ci.sh browser`。使用 runner 的 Chrome、一次性 MySQL 和 Redis、Go 临时 HTTPS 服务。浏览器步骤失败时只上传 failure.json 和 failure.png，保留一天。成功时核对三条场景各自的单次提交、单次决策和唯一签批。
+
+仓库根目录执行 `pnpm --dir mobile test:components`。Jest 在 Android 配置下自动发现 mobile/tests 中的 *.test.jsx，使用 React Native Testing Library 渲染组件。原生存储、网络和部分接口解析使用测试替身。业务规则另由 Node 测试覆盖，原生构建独立检查。
 
 | 检查目标 | 执行范围和判定 |
 | --- | --- |
-| [采购主流程](../frontend/e2e/browser.mjs) | 使用真实 Go API 和隔离 MySQL、Redis。申请人提交，主管审批，申请人重读。检查弹窗键盘焦点、申请结果和数据一致性。 |
+| [采购主流程](../frontend/e2e/browser.mjs) | 使用真实 Go API 和隔离 MySQL、Redis。申请人提交，主管通过、驳回或丢失成功响应后查询回执，申请人重读。检查申请人越权返回 403、键盘焦点、返回列表和数据一致性。 |
 | [消息传输](../backend/internal/integrationtest/notification_broker_test.go) | 独立的 `brokeracceptance` 用例使用一次性 RabbitMQ，验证消息发布和接收。普通浏览器脚本不启动消息后台。 |
 | 跨账号通知与两级审批 | 扩展隔离验收时，在同一隔离库接入真实发布和消费循环，使用专用 RabbitMQ。主管和复核人依次通过任务通知进入同一申请，核对两个任务编号和最终签批记录。 |
 

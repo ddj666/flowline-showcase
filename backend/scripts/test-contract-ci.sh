@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+case "${1:-contract}" in
+  contract|browser) ;;
+  *) exit 2 ;;
+esac
+
 test_list=$(go test -tags=integration -list '^TestProcurementIntegration$' ./internal/integrationtest)
 if ! grep -Fxq TestProcurementIntegration <<< "$test_list"; then
   printf '%s\n' "$test_list" >&2
@@ -56,6 +61,26 @@ fi
 export FLOWLINE_IT_DB_PORT=3307 FLOWLINE_IT_SCHEMA="$schema" FLOWLINE_IT_DB_PASSWORD="$mysql_password"
 export FLOWLINE_IT_MYSQL_UUID="$mysql_uuid" FLOWLINE_IT_REDIS_ADDRESS=127.0.0.1:6380
 export FLOWLINE_IT_REDIS_PASSWORD="$redis_password" FLOWLINE_IT_REDIS_RUN_ID="$redis_run_id"
+if [[ ${1:-contract} == browser ]]; then
+  export FLOWLINE_BROWSER_DIST="$PWD/../frontend/dist"
+  export FLOWLINE_BROWSER_SCRIPT="$PWD/../frontend/e2e/browser.mjs"
+  export FLOWLINE_BROWSER_OUTPUT="$PWD/../frontend/test-results/flowline-e2e"
+  mkdir -p "$FLOWLINE_BROWSER_OUTPUT"
+  google-chrome --version
+  # Keep request logs and generated fixture data off the Actions console.
+  if ! go test -tags=integration,browser -count=1 -timeout=3m -run '^TestIsolatedBrowserSuite$' \
+    -v ./internal/integrationtest >"$test_log" 2>&1; then
+    grep -E '^Error: Browser scenario |^--- FAIL: TestIsolatedBrowserSuite|^FAIL[[:space:]]' "$test_log" || true
+    exit 1
+  fi
+  grep -F 'applicant decision denied (403)' "$test_log"
+  grep -F 'isolated consistency check: 0 errors, 0 warnings' "$test_log"
+  grep '^--- PASS: TestIsolatedBrowserSuite ' "$test_log"
+  for scenario in approve reject recover; do
+    grep -Fx "PASS $scenario submit=1 decision=1 signed=1" "$test_log"
+  done
+  exit 0
+fi
 go test -tags=integration -count=1 -timeout=3m \
   -run '^TestProcurementIntegration$/^(contract|sessions|schema8)$' -v ./internal/integrationtest | tee "$test_log"
 

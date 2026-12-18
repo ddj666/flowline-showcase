@@ -8,9 +8,9 @@
     "build": "tsc -b && vite build",
     "build:checked": "tsc -b && node build-checked.mjs",
     "preview": "vite preview",
-    "lint": "eslint \"src/**/*.{ts,tsx}\" \"*.config.{mjs,ts}\" build-checked.mjs scripts/sync-contract.mjs e2e/browser.mjs",
-    "format": "prettier --write \"src/**/*.{ts,tsx,css}\" \"*.{json,mjs,ts}\" \".prettierrc.json\" e2e/browser.mjs",
-    "format:check": "prettier --check --config .prettierrc.json \"src/**/*.{ts,tsx,css}\" \"*.{json,mjs,ts}\" \".prettierrc.json\" scripts/sync-contract.mjs \"../packages/flowline-core/src/generated/**/*.{ts,json}\" e2e/browser.mjs",
+    "lint": "eslint \"src/**/*.{ts,tsx}\" \"*.config.{mjs,ts}\" build-checked.mjs scripts/sync-contract.mjs \"e2e/*.mjs\"",
+    "format": "prettier --write \"src/**/*.{ts,tsx,css}\" \"*.{json,mjs,ts}\" \".prettierrc.json\" \"e2e/*.mjs\"",
+    "format:check": "prettier --check --config .prettierrc.json \"src/**/*.{ts,tsx,css}\" \"*.{json,mjs,ts}\" \".prettierrc.json\" scripts/sync-contract.mjs \"../packages/flowline-core/src/generated/**/*.{ts,json}\" \"e2e/*.mjs\"",
     "test:run": "vitest run",
     "test:typecheck": "tsc -p tsconfig.test.json"
   },

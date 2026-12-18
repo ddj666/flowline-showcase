@@ -11,6 +11,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/ddj666/flowline-showcase/backend/internal/domain/command"
 )
 
 // TestIsolatedBrowserSuite connects the frontend's Playwright scenario to an isolated Go API.
@@ -31,7 +33,11 @@ func TestIsolatedBrowserSuite(t *testing.T) {
 	frontendOrigin := "https://" + server.Listener.Addr().String()
 	f := openFixtureWithOrigin(t, frontendOrigin)
 	defer auditFixture(t, f.db)
-	f.login(t, "applicant")
+	applicant := f.login(t, "applicant")
+	probe := f.submit(t, applicant, "procurement-default", "申请人不可自行签批")
+	call[apiError](t, f, applicant, http.MethodPost, "/api/tasks/"+probe.TaskID+"/decision",
+		command.DecisionRequest{OperationID: newID(t), Result: "approved"}, http.StatusForbidden)
+	t.Log("applicant decision denied (403)")
 	static := http.FileServer(http.FS(staticFS))
 	index := filepath.Join(dist, "index.html")
 	server.Config.Handler = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

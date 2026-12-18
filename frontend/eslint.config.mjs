@@ -66,13 +66,7 @@ const moduleBoundary = {
 
 export default defineConfig(
   {
-    files: [
-      'src/**/*.{ts,tsx}',
-      '*.config.{mjs,ts}',
-      'build-checked.mjs',
-      'scripts/sync-contract.mjs',
-      'e2e/browser.mjs',
-    ],
+    files: ['src/**/*.{ts,tsx}', '*.config.{mjs,ts}', 'build-checked.mjs', 'scripts/sync-contract.mjs', 'e2e/*.mjs'],
     extends: [js.configs.recommended, tseslint.configs.recommended, prettier],
   },
   {
@@ -93,7 +87,7 @@ export default defineConfig(
     rules: { 'flowline/module-boundary': 'error' },
   },
   {
-    files: ['*.config.{mjs,ts}', 'build-checked.mjs', 'scripts/sync-contract.mjs', 'e2e/browser.mjs'],
+    files: ['*.config.{mjs,ts}', 'build-checked.mjs', 'scripts/sync-contract.mjs', 'e2e/*.mjs'],
     languageOptions: { globals: globals.node },
   },
 )

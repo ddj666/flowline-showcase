@@ -207,6 +207,7 @@
   justify-content: flex-end;
 }
 .statistics-panel :global(.card-title-row) {
+  min-height: 3rem;
   margin-bottom: 14px;
 }
 .statistics-panel :global(.card-title-row) h2 {
@@ -281,6 +282,13 @@
   display: grid;
   align-items: center;
 }
+/* 与 StatusPieChart 的单列断点一致，为饼图及下方明细预留空间。 */
+@container (width < 560px) {
+  .statistics-distribution-viewport > :global(.ant-skeleton),
+  .statistics-distribution-viewport > [role='status'] {
+    min-height: 30rem;
+  }
+}
 @media (max-width: 680px) {
   .chart-legend {
     margin-left: 27px;
@@ -308,6 +316,7 @@
     overflow-x: auto;
   }
   .statistics-panel :global(.card-title-row) {
+    min-height: 3rem;
     flex-wrap: wrap;
     gap: 10px;
   }

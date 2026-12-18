@@ -68,7 +68,7 @@ export default function ApprovalDetail({
   const [message, report] = useState('')
   const [blocked, block] = useState(false)
   const [confirmId, confirm] = useState<string>()
-  const recovered = recovery.results[target.taskId]
+  const recovered = recovery.results.find((item) => item.taskId === target.taskId)?.text
   const key = ['journal', owner, contextId]
   const journal = useQuery({
     queryKey: key,
